@@ -2,9 +2,10 @@
  * Gameplay screen layout (build 2): playing, live spectating and TV games,
  * which all use lichess's `main.round` page.
  *
- * - Wide screens: the board moves to the left edge and the game-info banner
- *   and chat (`.round__side`) move from the left column to a column right of
- *   the game panel.
+ * - Wide screens: one panel beside the board holds, top to bottom, the game
+ *   info, the opponent's clock and name, the moves, the chat, the game
+ *   buttons, and your own name and clock. Wide but short screens (under 600px
+ *   tall) get three columns instead: board, game panel, then info and chat.
  * - The game panel (clocks, players, moves, buttons) fills the board's height:
  *   the move list becomes a tall panel and every button sits below it,
  *   larger, just above your own name and clock.
@@ -123,5 +124,124 @@
   :root .rcontrols .ricons .fbt.resign:not(.disabled):hover,
   :root .rcontrols .ricons .fbt.abort:not(.disabled):hover {
     background: var(--c-bad);
+  }
+}
+
+/* ---- Wide screens: one combined panel ------------------------------------ */
+
+/* Game info on top, then the opponent, moves, chat, your buttons and you, in
+   one column beside the board. The game panel (`.round__app`) and the info +
+   chat column (`.round__side`) are separate boxes in lichess's DOM;
+   `display: contents` lets their children share one grid on `main.round`.
+   Needs 600px of height; shorter wide screens keep the three columns above.
+   Zen mode and streamer mode keep lichess's own layouts. */
+@media (min-width: 1260.3px) and (min-height: 600px) {
+  :root body:not(.zen) main.round:not(.round--streamer) {
+    grid-template-columns: var(---col3-uniboard-width) minmax(300px, 460px);
+    grid-template-rows: repeat(7, auto) minmax(0, 1fr) auto repeat(7, auto);
+    grid-template-areas:
+      'board   meta'
+      'board   extra'
+      'board   voice'
+      'board   mat-top'
+      'board   clock-top'
+      'board   expi-top'
+      'board   user-top'
+      'board   moves'
+      'board   chat'
+      'board   controls'
+      'board   user-bot'
+      'board   expi-bot'
+      'board   clock-bot'
+      'board   mat-bot'
+      'kb-move .'
+      'under   uchat';
+    row-gap: 0;
+    justify-content: center;
+  }
+
+  /* Moves and chat share the space between the players. */
+  :root body:not(.zen) main.round:not(.round--streamer):has(> .round__side > .mchat) {
+    grid-template-rows: repeat(7, auto) minmax(0, 3fr) minmax(0, 2fr) repeat(7, auto);
+  }
+
+  /* TV: the channel list keeps its own column on the right. */
+  :root body:not(.zen) main.round.tv-single:not(.round--streamer) {
+    grid-template-columns:
+      var(---col3-uniboard-width)
+      minmax(300px, 400px)
+      minmax(var(---col3-uniboard-side-min, 250px), 350px);
+    grid-template-areas:
+      'board   meta      side'
+      'board   extra     side'
+      'board   voice     side'
+      'board   mat-top   side'
+      'board   clock-top side'
+      'board   expi-top  side'
+      'board   user-top  side'
+      'board   moves     side'
+      'board   chat      side'
+      'board   controls  side'
+      'board   user-bot  side'
+      'board   expi-bot  side'
+      'board   clock-bot side'
+      'board   mat-bot   side'
+      'kb-move .         side'
+      'under   .         side';
+  }
+
+  :root body:not(.zen) main.round:not(.round--streamer) > .round__app,
+  :root body:not(.zen) main.round:not(.round--streamer) > .round__side {
+    display: contents;
+  }
+
+  /* Game info: a compact header. The player list repeats the names shown
+     beside the clocks, so it is hidden. */
+  :root body:not(.zen) main.round:not(.round--streamer) .game__meta {
+    grid-area: meta;
+    margin-bottom: 6px;
+    padding-block: 0.6em;
+  }
+
+  :root body:not(.zen) main.round:not(.round--streamer) .game__meta__players {
+    display: none;
+  }
+
+  /* Tournament, simul or team-battle boxes, when lichess shows one. */
+  :root body:not(.zen) main.round:not(.round--streamer) .round__side > :not(.game__meta, .mchat, .subnav) {
+    grid-area: extra;
+    margin-bottom: var(---block-gap, 15px);
+  }
+
+  /* The panel background now runs behind the chat too. The chat comes first
+     in the DOM, so `order` makes the background paint first, underneath it. */
+  :root body:not(.zen) main.round:not(.round--streamer) .round__app__table {
+    grid-row: expi-top-start / expi-bot-end;
+    grid-column: moves-start / moves-end;
+    order: -1;
+  }
+
+  /* Chat: part of the panel rather than a separate box. `contain: size`
+     stops a long conversation from stretching the panel. */
+  :root body:not(.zen) main.round:not(.round--streamer) .mchat {
+    grid-area: chat;
+    contain: size;
+    min-height: 0;
+    margin: 0;
+    border-top: 1px solid var(--c-border);
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  /* TV channel list: scrolls in its column instead of setting row heights. */
+  :root body:not(.zen) main.round.tv-single:not(.round--streamer) .round__side > .subnav {
+    grid-area: side;
+    contain: size;
+    overflow-y: auto;
+  }
+
+  :root body:not(.zen) main.round:not(.round--streamer) > .round__underboard,
+  :root body:not(.zen) main.round:not(.round--streamer) > .round__underchat {
+    margin-top: var(---block-gap, 15px);
   }
 }

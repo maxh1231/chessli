@@ -21,9 +21,9 @@ Optional lint: `npx web-ext lint`
 - Normal-case, bolder labels: no ALL-CAPS nav, buttons or action links.
 - Button shape: filled buttons look slightly raised and sink when pressed; lichess's colours are kept.
 - Gameplay screen (playing, live spectating and TV games):
-  - On wide screens the board moves to the left edge, and the game-info banner and chat move from the left column to a column on the right.
-  - The game panel fills the board's height. The move list becomes a tall panel, and all its buttons sit below it, larger: move navigation, then abort / draw / resign. Your own name and clock stay at the board's bottom edge.
-  - Narrower screens keep lichess's own arrangement but get the taller panel. Phones in portrait, and screens under 500px tall, are unchanged.
+  - On wide screens everything sits in one panel to the right of the board: the game info at the top, then your opponent, the moves, the chat, the game buttons, and you at the bottom. The duplicate player list in the game info is hidden. TV keeps its channel list in a column of its own.
+  - The panel fills the board's height. The moves and the chat share the middle (moves get a bit more room), and the buttons sit below them, larger: move navigation, then abort / draw / resign.
+  - Narrower screens keep lichess's own arrangement but get the taller move panel. Phones in portrait, and screens under 500px tall, are unchanged. Wide screens under 600px tall keep the game info and chat in a separate column. Zen mode and streamer mode are unchanged.
 
 The cursor rules live in `content.css` and `content.js`; the other styles are in `styles/`, one file per change.
 
