@@ -1,0 +1,20 @@
+/* Board cursors. content.js sets data-chessli-cursor on cg-board, because
+   lichess pieces have pointer-events: none and so never match :hover. */
+.cg-wrap.manipulable cg-board {
+  cursor: default;
+}
+
+.cg-wrap.manipulable cg-board[data-chessli-cursor="grab"] {
+  cursor: grab;
+}
+
+.cg-wrap.manipulable cg-board[data-chessli-cursor="pointer"] {
+  cursor: pointer;
+}
+
+/* chessground puts .dragging on the held piece; keep the closed hand even when
+   the mouse leaves the board. */
+body:has(cg-board piece.dragging),
+body:has(cg-board piece.dragging) .cg-wrap.manipulable cg-board {
+  cursor: grabbing;
+}
