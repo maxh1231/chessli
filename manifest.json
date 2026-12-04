@@ -11,7 +11,7 @@
     },
     {
       "matches": ["https://lichess.org/*"],
-      "css": ["styles/clocks.css", "styles/typography.css", "styles/buttons.css"],
+      "css": ["styles/clocks.css", "styles/typography.css", "styles/buttons.css", "styles/gameplay.css"],
       "run_at": "document_start"
     }
   ],

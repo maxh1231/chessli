@@ -1,0 +1,127 @@
+/*
+ * Gameplay screen layout (build 2): playing, live spectating and TV games,
+ * which all use lichess's `main.round` page.
+ *
+ * - Wide screens: the board moves to the left edge and the game-info banner
+ *   and chat (`.round__side`) move from the left column to a column right of
+ *   the game panel.
+ * - The game panel (clocks, players, moves, buttons) fills the board's height:
+ *   the move list becomes a tall panel and every button sits below it,
+ *   larger, just above your own name and clock.
+ *
+ * Pure CSS grid: lichess re-renders these nodes with snabbdom, so nothing is
+ * moved in the DOM. Breakpoints copy lichess's own (ui/lib/css/abstract):
+ * col2 = (min-width: 800.3px), (orientation: landscape); col3 = 1260.3px;
+ * the move list shows from 500px of height. Phone portrait (col1) and short
+ * landscape screens are left untouched.
+ *
+ * `i5d` (move panel) and `bo3` (move-navigation row) are lichess's short
+ * element names for these parts (lila ui/round/css/_constants.scss).
+ */
+
+/* ---- Wide screens: board | game panel | info + chat ---------------------- */
+
+@media (min-width: 1260.3px) {
+  :root main.round {
+    grid-template-columns:
+      var(---col3-uniboard-width)
+      minmax(240px, 400px)
+      minmax(var(---col3-uniboard-side-min, 250px), 350px);
+    grid-template-areas:
+      'app   app side'
+      'under .   uchat';
+  }
+
+  /* TV keeps its channel list in the side column, running down the page. */
+  :root main.round.tv-single {
+    grid-template-areas:
+      'app   app side'
+      'under .   side';
+  }
+}
+
+/* ---- Game panel: full board height, buttons below the moves --------------- */
+
+/* Below 500px of height lichess hides the move list, so short landscape
+   phones keep lichess's own compact panel. */
+@media (min-width: 800.3px) and (min-height: 500px), (orientation: landscape) and (min-height: 500px) {
+  :root .round__app {
+    grid-template-areas:
+      'board voice'
+      'board mat-top'
+      'board clock-top'
+      'board expi-top'
+      'board user-top'
+      'board moves'
+      'board controls'
+      'board user-bot'
+      'board expi-bot'
+      'board clock-bot'
+      'board mat-bot'
+      'kb-move .';
+    grid-template-rows: repeat(5, auto) minmax(0, 1fr) repeat(6, auto);
+  }
+
+  /* Panel background: from the top player's row to the bottom player's row. */
+  :root .round__app__table {
+    grid-area: 4 / 2 / 10 / 3;
+  }
+
+  /* The move panel takes whatever height is left. `contain: size` stops a
+     long move list from stretching the row past the board's height. */
+  :root .round__app i5d {
+    contain: size;
+    min-height: 0;
+  }
+
+  :root .round__app i5d > :not(bo3) {
+    flex: 1 1 0;
+    min-height: 0;
+  }
+
+  /* Move-navigation row: from above the moves to below them, larger. */
+  :root .round__app i5d bo3 {
+    order: 2;
+    flex: 0 0 3rem;
+    font-size: 1.1em;
+  }
+
+  :root .round__app i5d bo3 .fbt,
+  :root .round__app i5d bo3 .noop {
+    height: 3rem;
+    line-height: 2.9rem;
+  }
+
+  /* The board menu opened from that row now opens upwards. */
+  :root .round__app i5d .board-menu {
+    top: auto;
+    bottom: 3rem;
+  }
+
+  /* Abort / draw / resign / takeback: larger buttons in a full-width row. */
+  :root .rcontrols .ricons {
+    display: flex;
+    gap: 6px;
+    padding: 6px;
+  }
+
+  :root .rcontrols .ricons .fbt {
+    flex: 1 1 0;
+    height: 3rem;
+    padding: 0;
+    font-size: 1.5em;
+    line-height: 3rem;
+    background: var(--c-bg-zebra2);
+    border-radius: 5px;
+  }
+
+  :root .rcontrols .ricons .fbt:not(.disabled):hover {
+    background: var(--c-primary);
+    color: #fff;
+  }
+
+  :root .rcontrols .ricons .fbt.resign:not(.disabled):hover,
+  :root .rcontrols .ricons .fbt.abort:not(.disabled):hover {
+    background: var(--c-bad);
+  }
+}
