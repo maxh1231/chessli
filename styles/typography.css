@@ -1,0 +1,33 @@
+/*
+ * Normal-case, bolder labels (scout item #5).
+ * lichess uppercases its nav, buttons and several action labels at weights
+ * 400-500; chess.com uses normal case at weights 600-800. The selectors below
+ * are the lichess rules that set `text-transform: uppercase` on interactive
+ * labels (found by walking document.styleSheets on the lobby, game, analysis,
+ * puzzle and TV pages). lichess's own strings are already sentence case.
+ */
+
+:root #topnav section > a,
+:root .site-title-nav__donate,
+:root .button,
+:root .fbt,
+:root .puzzle__feedback.after .continue,
+:root .retro-box .continue,
+:root .action-menu h2,
+:root .explorer-box .game_menu .menu,
+:root .mchat__presets span,
+:root #blindfoldtog {
+  text-transform: none;
+}
+
+:root #topnav section > a,
+:root .site-title-nav__donate,
+:root .fbt,
+:root .button.button-empty,
+:root .button-metal {
+  font-weight: 600;
+}
+
+:root .button:not(.button-empty):not(.button-metal) {
+  font-weight: 700;
+}
