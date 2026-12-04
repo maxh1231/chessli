@@ -161,7 +161,12 @@
     justify-content: center;
     height: 6rem;
     font-size: 1.2em;
-    background: linear-gradient(to bottom, var(--c-metal-top), var(--c-metal-bottom));
+    /* lichess's metal button with a light tint of its primary blue. */
+    background: linear-gradient(
+      to bottom,
+      color-mix(in oklab, var(--c-primary) 22%, var(--c-metal-top)),
+      color-mix(in oklab, var(--c-primary) 22%, var(--c-metal-bottom))
+    );
     border-radius: 5px;
     box-shadow: inset 0 1px 3px -2px #737373, 0 1px 3px 0 #0003;
   }

@@ -7,11 +7,11 @@
     {
       "matches": ["https://lichess.org/*"],
       "css": ["content.css"],
-      "js": ["content.js"]
+      "js": ["content.js", "scripts/game-over.js"]
     },
     {
       "matches": ["https://lichess.org/*"],
-      "css": ["styles/clocks.css", "styles/typography.css", "styles/buttons.css", "styles/gameplay.css"],
+      "css": ["styles/clocks.css", "styles/typography.css", "styles/buttons.css", "styles/gameplay.css", "styles/game-over.css"],
       "run_at": "document_start"
     }
   ],
