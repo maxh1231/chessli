@@ -4,7 +4,7 @@ A Firefox (later Chrome) extension that re-lays out and restyles lichess.org wit
 
 ## Load it in Firefox
 
-Requires Firefox 121 or newer. There is no build step.
+Requires Firefox 140 or newer. There is no build step.
 
 1. Open `about:debugging#/runtime/this-firefox`.
 2. Click **Load Temporary Add-on…** and pick `manifest.json` from this folder.
