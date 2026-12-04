@@ -1,14 +1,17 @@
 /*
- * Gameplay screen layout (build 2): playing, live spectating and TV games,
- * which all use lichess's `main.round` page.
+ * Gameplay screen layout: playing, live spectating and TV games, which all
+ * use lichess's `main.round` page.
  *
- * - Wide screens: one panel beside the board holds, top to bottom, the game
- *   info, the opponent's clock and name, the moves, the chat, the game
- *   buttons, and your own name and clock. Wide but short screens (under 600px
- *   tall) get three columns instead: board, game panel, then info and chat.
- * - The game panel (clocks, players, moves, buttons) fills the board's height:
- *   the move list becomes a tall panel and every button sits below it,
- *   larger, just above your own name and clock.
+ * - Wide screens (1260px+ wide, 600px+ tall): player bars above and below the
+ *   board (name and captured pieces on the left, clock on the right), and one
+ *   panel beside the board holding, top to bottom, the game info, the moves,
+ *   the chat, the game buttons and the move-navigation row.
+ * - Narrower screens, and wide screens under 600px tall: lichess's game panel
+ *   (clocks, players, moves, buttons) fills the board's height, with the move
+ *   list as a tall panel and every button below it, larger. Wide but short
+ *   screens get three columns: board, game panel, then info and chat.
+ * - End of game: Analysis board becomes the large button, with New opponent
+ *   and Rematch side by side below it.
  *
  * Pure CSS grid: lichess re-renders these nodes with snabbdom, so nothing is
  * moved in the DOM. Breakpoints copy lichess's own (ui/lib/css/abstract):
@@ -20,7 +23,7 @@
  * element names for these parts (lila ui/round/css/_constants.scss).
  */
 
-/* ---- Wide screens: board | game panel | info + chat ---------------------- */
+/* ---- Wide but short screens: board | game panel | info + chat ------------ */
 
 @media (min-width: 1260.3px) {
   :root main.round {
@@ -55,35 +58,40 @@
       'board user-top'
       'board moves'
       'board controls'
+      'board nav'
       'board user-bot'
       'board expi-bot'
       'board clock-bot'
       'board mat-bot'
       'kb-move .';
-    grid-template-rows: repeat(5, auto) minmax(0, 1fr) repeat(6, auto);
+    grid-template-rows: repeat(5, auto) minmax(0, 1fr) repeat(7, auto);
+    position: relative;
   }
 
   /* Panel background: from the top player's row to the bottom player's row. */
   :root .round__app__table {
-    grid-area: 4 / 2 / 10 / 3;
+    grid-row: expi-top-start / expi-bot-end;
+    grid-column: moves;
   }
 
-  /* The move panel takes whatever height is left. `contain: size` stops a
-     long move list from stretching the row past the board's height. */
+  /* The move panel's parts become grid items of their own, so the navigation
+     row can sit at the bottom of the panel, below the game buttons. */
   :root .round__app i5d {
+    display: contents;
+  }
+
+  /* Move list (or the pre-game message): takes whatever height is left.
+     `contain: size` stops a long game from stretching the panel. */
+  :root .round__app i5d > :not(bo3, .board-menu) {
+    grid-area: moves;
     contain: size;
     min-height: 0;
   }
 
-  :root .round__app i5d > :not(bo3) {
-    flex: 1 1 0;
-    min-height: 0;
-  }
-
-  /* Move-navigation row: from above the moves to below them, larger. */
-  :root .round__app i5d bo3 {
-    order: 2;
-    flex: 0 0 3rem;
+  /* Move-navigation row: larger. */
+  :root .round__app i5d > bo3 {
+    grid-area: nav;
+    height: 3rem;
     font-size: 1.1em;
   }
 
@@ -93,10 +101,14 @@
     line-height: 2.9rem;
   }
 
-  /* The board menu opened from that row now opens upwards. */
-  :root .round__app i5d .board-menu {
-    top: auto;
-    bottom: 3rem;
+  /* The board menu covers the panel above the navigation row, scrolling when
+     the panel is shorter than the menu. */
+  :root .round__app i5d > .board-menu {
+    grid-row: moves-start / nav-start;
+    grid-column: moves;
+    inset: 0;
+    height: auto;
+    overflow-y: auto;
   }
 
   /* Abort / draw / resign / takeback: larger buttons in a full-width row. */
@@ -125,69 +137,135 @@
   :root .rcontrols .ricons .fbt.abort:not(.disabled):hover {
     background: var(--c-bad);
   }
-}
 
-/* ---- Wide screens: one combined panel ------------------------------------ */
+  /* End of game: Analysis board on top at Rematch's old size, then New
+     opponent (left) and Rematch (right) side by side. Lichess always puts the
+     analysis link last; "New opponent" links to `/?hook_like=…` or a
+     `#pool/…` URL. Other links (tournament, swiss) stay full width below. */
+  :root .rcontrols .follow-up {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    padding: 6px;
+  }
 
-/* Game info on top, then the opponent, moves, chat, your buttons and you, in
-   one column beside the board. The game panel (`.round__app`) and the info +
-   chat column (`.round__side`) are separate boxes in lichess's DOM;
-   `display: contents` lets their children share one grid on `main.round`.
-   Needs 600px of height; shorter wide screens keep the three columns above.
-   Zen mode and streamer mode keep lichess's own layouts. */
-@media (min-width: 1260.3px) and (min-height: 600px) {
-  :root body:not(.zen) main.round:not(.round--streamer) {
-    grid-template-columns: var(---col3-uniboard-width) minmax(300px, 460px);
-    grid-template-rows: repeat(7, auto) minmax(0, 1fr) auto repeat(7, auto);
-    grid-template-areas:
-      'board   meta'
-      'board   extra'
-      'board   voice'
-      'board   mat-top'
-      'board   clock-top'
-      'board   expi-top'
-      'board   user-top'
-      'board   moves'
-      'board   chat'
-      'board   controls'
-      'board   user-bot'
-      'board   expi-bot'
-      'board   clock-bot'
-      'board   mat-bot'
-      'kb-move .'
-      'under   uchat';
-    row-gap: 0;
+  :root .rcontrols .follow-up > * {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+
+  :root .rcontrols .follow-up > a.fbt:last-child {
+    grid-row: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 6rem;
+    font-size: 1.2em;
+    background: linear-gradient(to bottom, var(--c-metal-top), var(--c-metal-bottom));
+    border-radius: 5px;
+    box-shadow: inset 0 1px 3px -2px #737373, 0 1px 3px 0 #0003;
+  }
+
+  :root .rcontrols .follow-up > a.fbt:last-child:hover {
+    background: var(--c-primary);
+    color: #fff;
+  }
+
+  :root .rcontrols .follow-up > .rematch.fbt,
+  :root .rcontrols .follow-up > a.fbt:is([href*='hook_like'], [href*='#pool']) {
+    grid-row: 2;
+    height: 3rem;
+    padding: 0;
+    font-size: 1em;
+    font-weight: 600;
+    background: var(--c-bg-zebra2);
+    border-radius: 5px;
+    box-shadow: none;
+  }
+
+  :root .rcontrols .follow-up > a.fbt:is([href*='hook_like'], [href*='#pool']) {
+    grid-column: 1;
+    display: flex;
+    align-items: center;
     justify-content: center;
   }
 
-  /* Moves and chat share the space between the players. */
+  :root .rcontrols .follow-up:has(> a.fbt:is([href*='hook_like'], [href*='#pool'])) > .rematch.fbt {
+    grid-column: 2;
+  }
+
+  :root .rcontrols .follow-up > .rematch.fbt:not(.disabled):hover,
+  :root .rcontrols .follow-up > a.fbt:is([href*='hook_like'], [href*='#pool']):hover {
+    background: var(--c-primary);
+    color: #fff;
+  }
+
+  /* "Decline rematch" tab: follows the Rematch button to its new place. */
+  :root .rcontrols .follow-up > .rematch-decline {
+    grid-row: 2;
+    grid-column: 2;
+    top: 0;
+    height: 3rem;
+  }
+}
+
+/* ---- Wide screens: player bars and one combined panel --------------------- */
+
+/* The game panel (`.round__app`) and the info + chat column (`.round__side`)
+   are separate boxes in lichess's DOM; `display: contents` lets their
+   children share one grid on `main.round`. Zen mode and streamer mode keep
+   lichess's own layouts. */
+@media (min-width: 1260.3px) and (min-height: 600px) {
+  :root body:not(.zen) main.round:not(.round--streamer) {
+    /* The board gives up 3rem of height so both player bars stay on screen. */
+    grid-template-columns: calc(var(---col3-uniboard-width) - 3rem) minmax(300px, 460px);
+    grid-template-rows: repeat(3, auto) minmax(0, 1fr) auto repeat(9, auto);
+    grid-template-areas:
+      'user-top meta'
+      'mat-top  meta'
+      'board    extra'
+      'board    moves'
+      'board    chat'
+      'board    expi-top'
+      'board    expi-bot'
+      'board    voice'
+      'board    controls'
+      'board    nav'
+      'user-bot .'
+      'mat-bot  .'
+      'kb-move  .'
+      'under    uchat';
+    row-gap: 0;
+    justify-content: center;
+    position: relative;
+  }
+
+  /* Moves and chat share the panel's height. */
   :root body:not(.zen) main.round:not(.round--streamer):has(> .round__side > .mchat) {
-    grid-template-rows: repeat(7, auto) minmax(0, 3fr) minmax(0, 2fr) repeat(7, auto);
+    grid-template-rows: repeat(3, auto) minmax(0, 3fr) minmax(0, 2fr) repeat(9, auto);
   }
 
   /* TV: the channel list keeps its own column on the right. */
   :root body:not(.zen) main.round.tv-single:not(.round--streamer) {
     grid-template-columns:
-      var(---col3-uniboard-width)
+      calc(var(---col3-uniboard-width) - 3rem)
       minmax(300px, 400px)
       minmax(var(---col3-uniboard-side-min, 250px), 350px);
     grid-template-areas:
-      'board   meta      side'
-      'board   extra     side'
-      'board   voice     side'
-      'board   mat-top   side'
-      'board   clock-top side'
-      'board   expi-top  side'
-      'board   user-top  side'
-      'board   moves     side'
-      'board   chat      side'
-      'board   controls  side'
-      'board   user-bot  side'
-      'board   expi-bot  side'
-      'board   clock-bot side'
-      'board   mat-bot   side'
-      'kb-move .         side'
-      'under   .         side';
+      'user-top meta     side'
+      'mat-top  meta     side'
+      'board    extra    side'
+      'board    moves    side'
+      'board    chat     side'
+      'board    expi-top side'
+      'board    expi-bot side'
+      'board    voice    side'
+      'board    controls side'
+      'board    nav      side'
+      'user-bot .        side'
+      'mat-bot  .        side'
+      'kb-move  .        side'
+      'under    .        side';
   }
 
   :root body:not(.zen) main.round:not(.round--streamer) > .round__app,
@@ -195,29 +273,75 @@
     display: contents;
   }
 
-  /* Game info: a compact header. The player list repeats the names shown
-     beside the clocks, so it is hidden. */
+  /* Player bars: name, then captured pieces below it, on the left; the clock
+     on the right, level with the name. */
+  :root body:not(.zen) main.round:not(.round--streamer) .ruser {
+    justify-self: start;
+    align-self: center;
+    max-width: calc(100% - 10rem);
+    background: none;
+  }
+
+  :root body:not(.zen) main.round:not(.round--streamer) .material {
+    justify-self: start;
+    height: 1.6rem;
+    max-width: calc(100% - 10rem);
+  }
+
+  :root body:not(.zen) main.round:not(.round--streamer) .material-bottom {
+    margin-bottom: 0.3em;
+  }
+
+  :root body:not(.zen) main.round:not(.round--streamer) .rclock {
+    grid-column: board;
+    justify-self: end;
+    align-self: center;
+    margin: 0.3em 0;
+  }
+
+  :root body:not(.zen) main.round:not(.round--streamer) .rclock-top {
+    grid-row: user-top;
+  }
+
+  :root body:not(.zen) main.round:not(.round--streamer) .rclock-bottom {
+    grid-row: user-bot;
+  }
+
+  /* Game info: a compact header beside the opponent's bar. The player list
+     repeats the names in the player bars, and the end-of-game result repeats
+     the one in the move list, so both are hidden; the header then keeps its
+     height and the board does not jump when the game ends. */
   :root body:not(.zen) main.round:not(.round--streamer) .game__meta {
     grid-area: meta;
+    align-self: center;
     margin-bottom: 6px;
     padding-block: 0.6em;
   }
 
-  :root body:not(.zen) main.round:not(.round--streamer) .game__meta__players {
+  :root body:not(.zen) main.round:not(.round--streamer) .game__meta__players,
+  :root body:not(.zen) main.round:not(.round--streamer) .game__meta > .status {
     display: none;
   }
 
-  /* Tournament, simul or team-battle boxes, when lichess shows one. */
-  :root body:not(.zen) main.round:not(.round--streamer) .round__side > :not(.game__meta, .mchat, .subnav) {
-    grid-area: extra;
-    margin-bottom: var(---block-gap, 15px);
+  /* Drop the divider lichess draws above that hidden result. */
+  :root body:not(.zen) main.round:not(.round--streamer) .game__meta > section:has(+ .status:last-child) {
+    margin-bottom: 0;
+    padding-bottom: 0;
+    border-bottom: 0;
   }
 
-  /* The panel background now runs behind the chat too. The chat comes first
-     in the DOM, so `order` makes the background paint first, underneath it. */
+  /* Tournament, simul or team-battle boxes, when lichess shows one, sit above
+     the moves. */
+  :root body:not(.zen) main.round:not(.round--streamer) .round__side > :not(.game__meta, .mchat, .subnav) {
+    grid-area: extra;
+    margin-bottom: 6px;
+  }
+
+  /* The panel background runs from the moves to the navigation row. The chat
+     comes first in the DOM, so `order` paints the background underneath it. */
   :root body:not(.zen) main.round:not(.round--streamer) .round__app__table {
-    grid-row: expi-top-start / expi-bot-end;
-    grid-column: moves-start / moves-end;
+    grid-row: moves-start / nav-end;
+    grid-column: moves;
     order: -1;
   }
 

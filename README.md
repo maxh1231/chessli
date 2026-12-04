@@ -21,9 +21,10 @@ Optional lint: `npx web-ext lint`
 - Normal-case, bolder labels: no ALL-CAPS nav, buttons or action links.
 - Button shape: filled buttons look slightly raised and sink when pressed; lichess's colours are kept.
 - Gameplay screen (playing, live spectating and TV games):
-  - On wide screens everything sits in one panel to the right of the board: the game info at the top, then your opponent, the moves, the chat, the game buttons, and you at the bottom. The duplicate player list in the game info is hidden. TV keeps its channel list in a column of its own.
-  - The panel fills the board's height. The moves and the chat share the middle (moves get a bit more room), and the buttons sit below them, larger: move navigation, then abort / draw / resign.
-  - Narrower screens keep lichess's own arrangement but get the taller move panel. Phones in portrait, and screens under 500px tall, are unchanged. Wide screens under 600px tall keep the game info and chat in a separate column. Zen mode and streamer mode are unchanged.
+  - On wide screens each player has a bar beside the board: your opponent above it and you below it, with the name and captured pieces on the left and the clock on the right, level with the name. The board is 3rem smaller so both bars fit on screen.
+  - Everything else sits in one panel to the right of the board: the game info at the top, then the moves, the chat, the game buttons (abort / draw / resign, larger) and, at the bottom, the move-navigation row. The moves and the chat share the panel's height (moves get a bit more room). The game info hides its duplicate player list and end-of-game result. TV keeps its channel list in a column of its own.
+  - End of game: Analysis board is the large button at the top; New opponent (left) and Rematch (right) sit side by side below it. When lichess offers no New opponent (games against the computer or a friend), Rematch is full width.
+  - Narrower screens keep lichess's own arrangement but get the taller move panel, with the navigation row and buttons below the moves and the same end-of-game buttons. Phones in portrait, and screens under 500px tall, are unchanged. Wide screens under 600px tall keep the game info and chat in a separate column. Zen mode and streamer mode are unchanged.
 
 The cursor rules live in `content.css` and `content.js`; the other styles are in `styles/`, one file per change.
 
