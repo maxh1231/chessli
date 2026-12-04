@@ -1,0 +1,25 @@
+/*
+ * Compact game clocks (scout item #3).
+ * lichess desktop: 3.6em (~50px) Roboto with 0.12em letter-spacing.
+ * chess.com: ~24px digits in a ~40px box. Keep lichess's own font and use
+ * tabular numerals so digits don't shift while counting down.
+ * The media query mirrors lichess's mq-at-least-col2; phone portrait layouts
+ * already show small clocks beside the player names.
+ */
+
+@media (min-width: 800.3px), (orientation: landscape) {
+  :root .rclock:not(.rclock-correspondence) .time {
+    font-size: 2em;
+    font-weight: 500;
+    letter-spacing: normal;
+    line-height: 1.4em;
+    font-variant-numeric: tabular-nums;
+    min-width: 5em;
+    justify-content: flex-end;
+  }
+
+  :root .rclock:not(.rclock-correspondence) .time.hour {
+    font-size: 1.8em;
+    letter-spacing: normal;
+  }
+}

@@ -1,0 +1,23 @@
+/*
+ * Button shape (scout item #6).
+ * chess.com's filled buttons have a light top edge and a darker bottom edge
+ * that reads as a slightly raised key, and they sink on press. Only the shape
+ * changes here; lichess's own button colours stay (palette work is deferred).
+ */
+
+:root .button:not(.button-empty):not(.button-metal):not(.disabled):not([disabled]) {
+  border-radius: 5px;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.2),
+    inset 0 -3px 0 rgb(0 0 0 / 0.22),
+    0 1px 3px rgb(0 0 0 / 0.25);
+}
+
+:root .button:not(.button-empty):not(.button-metal):not(.disabled):not([disabled]):active {
+  box-shadow: inset 0 2px 3px rgb(0 0 0 / 0.25);
+  transform: translateY(1px);
+}
+
+:root .button-metal {
+  border-radius: 5px;
+}
