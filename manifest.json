@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "Chessli",
+  "version": "0.1.0",
+  "description": "A Chess.com-influenced look and layout for lichess.org.",
+  "content_scripts": [
+    {
+      "matches": ["https://lichess.org/*"],
+      "css": ["content.css"],
+      "js": ["content.js"]
+    }
+  ],
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "chessli@maxh1231.github.io",
+      "strict_min_version": "121.0",
+      "data_collection_permissions": {
+        "required": ["none"]
+      }
+    }
+  }
+}
