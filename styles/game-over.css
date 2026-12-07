@@ -1,0 +1,123 @@
+/*
+ * Game-over card (scripts/game-over.js): a card centred over the board when a
+ * game you are playing ends. Colours are lichess's own theme variables, so it
+ * follows the light and dark themes.
+ */
+
+.chessli-gameover {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 110;
+  width: min(20rem, 86%);
+  padding: 1.4rem 1.2rem 1.2rem;
+  transform: translate(-50%, -50%);
+  background: var(--c-bg-popup, var(--c-bg-box));
+  color: var(--c-font);
+  text-align: center;
+  border-radius: 8px;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.45);
+}
+
+.chessli-gameover__close {
+  position: absolute;
+  top: 0.3rem;
+  right: 0.4rem;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--c-font-dim);
+  font-size: 1.5rem;
+  line-height: 2rem;
+  cursor: pointer;
+}
+
+.chessli-gameover__close:hover {
+  color: var(--c-font-clear, var(--c-font));
+}
+
+.chessli-gameover__title {
+  margin: 0;
+  color: var(--c-font-clear, var(--c-font));
+  font-size: 1.8em;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.chessli-gameover__detail {
+  margin: 0.2em 0 0;
+  color: var(--c-font-dim);
+  font-size: 1.1em;
+}
+
+.chessli-gameover__detail:empty {
+  display: none;
+}
+
+.chessli-gameover__actions {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 6px;
+  margin-top: 1.1rem;
+}
+
+.chessli-gameover__actions--pair {
+  grid-template-columns: 1fr 1fr;
+}
+
+.chessli-gameover__actions > * {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 2.8rem;
+  padding: 0 0.5em;
+  border: 0;
+  border-radius: 5px;
+  background: var(--c-bg-zebra2);
+  color: var(--c-font);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* Same look as the panel's Analysis board button. */
+.chessli-gameover__actions > .chessli-gameover__analysis {
+  grid-column: 1 / -1;
+  height: 3.6rem;
+  font-size: 1.15em;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in oklab, var(--c-primary) 22%, var(--c-metal-top)),
+    color-mix(in oklab, var(--c-primary) 22%, var(--c-metal-bottom))
+  );
+  box-shadow: inset 0 1px 3px -2px #737373, 0 1px 3px 0 #0003;
+}
+
+.chessli-gameover__actions > :hover:not(:disabled) {
+  background: var(--c-primary);
+  color: #fff;
+}
+
+.chessli-gameover__event,
+.chessli-gameover__new {
+  grid-column: 1;
+}
+
+/* Rematch offer sent by you, or waiting for your answer. */
+.chessli-gameover__rematch.is-sent {
+  background: color-mix(in oklab, var(--c-primary) 80%, var(--c-bg));
+  color: #fff;
+}
+
+.chessli-gameover__rematch.is-offered {
+  outline: 2px solid var(--c-primary);
+  outline-offset: -2px;
+}
+
+.chessli-gameover__actions > :disabled {
+  opacity: 0.5;
+  cursor: default;
+}
