@@ -101,6 +101,7 @@
   color: #fff;
 }
 
+.chessli-gameover__event,
 .chessli-gameover__new {
   grid-column: 1;
 }

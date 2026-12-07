@@ -8,8 +8,10 @@
 //   first part is the reason;
 // - the buttons in `.rcontrols .follow-up`. The card's links copy their URLs,
 //   and its Rematch button clicks lichess's own, so offers and cancellations
-//   behave exactly as in the panel. The card always has New opponent: where
-//   lichess's panel has none, it links to lichess's own `/?hook_like=<gameId>`.
+//   behave exactly as in the panel. Tournament, swiss and simul games get
+//   lichess's link back to the event; every other game gets New opponent, and
+//   where lichess's panel has none, it links to lichess's own
+//   `/?hook_like=<gameId>`.
 (() => {
   const CARD = "chessli-gameover";
 
@@ -101,14 +103,16 @@
     const actions = card.querySelector(`.${CARD}__actions`);
     const links = [...followUp.querySelectorAll(":scope > a.fbt")];
     const offered = links.find((a) => /hook_like|#pool/.test(a.getAttribute("href") ?? ""));
+    const event = links.find((a) => /^\/(?:tournament|swiss|simul)\//.test(a.getAttribute("href") ?? ""));
     // Aborted games have no analysis link, so New opponent can be the last one.
-    const analysis = links.filter((a) => a !== offered).at(-1);
-    const newOpponent = offered ?? newOpponentFallback();
+    const analysis = links.filter((a) => a !== offered && a !== event).at(-1);
+    const newOpponent = offered ?? (event ? null : newOpponentFallback());
     const rematch = followUp.querySelector(":scope > .rematch");
 
     const wanted = [];
     if (analysis) wanted.push(["analysis", analysis]);
-    wanted.push(["new", newOpponent]);
+    if (event) wanted.push(["event", event]);
+    if (newOpponent) wanted.push(["new", newOpponent]);
     if (rematch) wanted.push(["rematch", rematch]);
 
     const key = wanted.map(([name, source]) => `${name}:${source.textContent}:${source.className}:${source.getAttribute("href")}`).join("|");
