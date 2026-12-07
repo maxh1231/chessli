@@ -8,7 +8,8 @@
 //   first part is the reason;
 // - the buttons in `.rcontrols .follow-up`. The card's links copy their URLs,
 //   and its Rematch button clicks lichess's own, so offers and cancellations
-//   behave exactly as in the panel.
+//   behave exactly as in the panel. The card always has New opponent: where
+//   lichess's panel has none, it links to lichess's own `/?hook_like=<gameId>`.
 (() => {
   const CARD = "chessli-gameover";
 
@@ -83,18 +84,31 @@
     return card;
   }
 
+  // lichess's own "same game setup, new opponent" URL; the lobby if the address
+  // is not a game's. Game addresses are `/game/<id>` or `/<id>`; a player's can
+  // carry four extra secret characters after the ID, which must not go into the
+  // link.
+  function newOpponentFallback() {
+    const id = location.pathname.match(/^\/(?:game\/)?(\w{8})(?:\w{4})?(?:\/|$)/)?.[1];
+    const link = el("a", "", "New opponent");
+    link.href = id ? `/?hook_like=${id}` : "/";
+    return link;
+  }
+
   // Mirrors the panel's buttons into the card: labels, links and the rematch
   // state (offer sent, offer received) follow lichess's own as they change.
   function syncActions(followUp) {
     const actions = card.querySelector(`.${CARD}__actions`);
     const links = [...followUp.querySelectorAll(":scope > a.fbt")];
-    const analysis = links.at(-1);
-    const newOpponent = links.find((a) => /hook_like|#pool/.test(a.getAttribute("href") ?? ""));
+    const offered = links.find((a) => /hook_like|#pool/.test(a.getAttribute("href") ?? ""));
+    // Aborted games have no analysis link, so New opponent can be the last one.
+    const analysis = links.filter((a) => a !== offered).at(-1);
+    const newOpponent = offered ?? newOpponentFallback();
     const rematch = followUp.querySelector(":scope > .rematch");
 
     const wanted = [];
     if (analysis) wanted.push(["analysis", analysis]);
-    if (newOpponent) wanted.push(["new", newOpponent]);
+    wanted.push(["new", newOpponent]);
     if (rematch) wanted.push(["rematch", rematch]);
 
     const key = wanted.map(([name, source]) => `${name}:${source.textContent}:${source.className}:${source.getAttribute("href")}`).join("|");
@@ -118,7 +132,7 @@
         actions.append(button);
       }
     }
-    actions.classList.toggle(`${CARD}__actions--pair`, Boolean(newOpponent && rematch));
+    actions.classList.toggle(`${CARD}__actions--pair`, Boolean(rematch));
   }
 
   function update() {
